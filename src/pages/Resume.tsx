@@ -1,23 +1,22 @@
-import { Reveal, SectionHead } from "../components/ui";
+import { Icon, PageTitle } from "../components/ui";
 
 export default function Resume() {
   return (
-    <section className="page">
-      <SectionHead title="resume" />
-      <Reveal>
-        <div className="card resume-card">
-          <p className="resume-file" aria-hidden="true">
-            ~/docs/resume.pdf
-          </p>
-          <p>
-            My resume — covering projects, experience, and skills — is
-            available below.
-          </p>
-          <a className="btn" href="/resume.pdf" download>
-            [ download resume ]
+    <>
+      <PageTitle title="Resume" />
+      <div className="wrap page">
+        <p className="lead">
+          My experience, education, technical skills, and selected projects in one PDF.
+        </p>
+        <div className="resume-actions">
+          <a className="button" href="/resume.pdf" download="Arin-Gadre-Resume.pdf">
+            Download resume <Icon name="download" />
+          </a>
+          <a className="text-link" href="/resume.pdf" target="_blank" rel="noopener">
+            Open PDF <Icon name="external" />
           </a>
         </div>
-      </Reveal>
-    </section>
+      </div>
+    </>
   );
 }

@@ -1,52 +1,52 @@
-import { projects } from "../content";
-import { Reveal, SectionHead } from "../components/ui";
+import { useState } from "react";
+import { projects, type Project } from "../content";
+import { Icon, PageTitle } from "../components/ui";
 
-function slugify(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+const categories = ["All", "Web", "Data & AI", "Systems"] as const;
 
 export default function Projects() {
+  const [filter, setFilter] = useState<"All" | Project["category"]>("All");
+  const visible = projects.filter((project) => filter === "All" || project.category === filter);
+
   return (
-    <section className="page">
-      <SectionHead title="projects" />
-      <div className="grid">
-        {projects.map((project, i) => (
-          <Reveal key={project.title} delay={(i % 2) * 80}>
-            <article className="card proj">
-              <div className="proj-bar" aria-hidden="true">
-                <span className="proj-path">~/projects/{slugify(project.title)}</span>
-                <span className="proj-mark">▣</span>
-              </div>
-              <h2>{project.title}</h2>
-              <p>{project.description}</p>
-              {project.tech ? (
-                <p className="proj-tech">
-                  <span className="tech-label">stack: </span>
-                  {project.tech}
-                </p>
-              ) : null}
-              <ul className="proj-links">
-                {project.links
-                  .filter((link) => link.url.length > 0)
-                  .map((link) => (
-                    <li key={link.url}>
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        [{link.label}]
+    <>
+      <PageTitle title="Projects" />
+      <section aria-label="Project directory" className="wrap page">
+        <div className="filters" role="group" aria-label="Filter projects">
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              aria-pressed={filter === category}
+              onClick={() => setFilter(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+        <p className="sr-only" role="status">{visible.length} projects</p>
+        <div className="project-directory">
+          {visible.map(({ title, description, tech, links }) => (
+            <article key={title} className="entry">
+              <h2>{title}</h2>
+              <div>
+                <p>{description}</p>
+                {tech && <p className="technology">{tech}</p>}
+                <ul className="project-links">
+                  {links.map(({ label, url }) => (
+                    <li key={url}>
+                      <a className="text-link" href={url} target="_blank" rel="noopener noreferrer">
+                        {label}<span className="sr-only"> for {title}</span>
+                        <Icon name="external" />
                       </a>
                     </li>
                   ))}
-              </ul>
+                </ul>
+              </div>
             </article>
-          </Reveal>
-        ))}
-      </div>
-    </section>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

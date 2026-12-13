@@ -1,17 +1,21 @@
 export type LinkRef = { label: string; url: string };
 
 export type Project = {
+  category: "Web" | "Data & AI" | "Systems";
   title: string;
   description: string;
   tech?: string;
+  feature?: { image: string; link: string };
   links: LinkRef[];
 };
 
 export const projects: Project[] = [
   {
     title: "PinPlace",
+    feature: { image: "pinplace", link: "Demo" },
+    category: "Web",
     description:
-      "A collaborative mapping web app where users create shareable maps and others add location pins in real-time. Features auto-lock, CSV/KML export, and Firebase-backed real-time sync.",
+      "A shared map where friends can add pins in real time and export their places to CSV or KML.",
     tech: "React, TypeScript, Vite, Tailwind CSS, Leaflet, Firebase, React Router",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/pinplace" },
@@ -20,8 +24,10 @@ export const projects: Project[] = [
   },
   {
     title: "Baseball Stats MCP Server",
+    feature: { image: "baseball", link: "PyPI" },
+    category: "Data & AI",
     description:
-      "Production-ready MCP (Model Context Protocol) server exposing 32 tools for comprehensive baseball analytics: traditional stats, Statcast metrics, pitch/batted-ball breakdowns, visualizations and comparisons. Integrates MLB & Statcast data, provides Plotly visualizations, and includes a robust test suite (~78% tools passing in docs).",
+      "A set of 32 tools for comparing MLB players, exploring Statcast pitch data, and charting results.",
     tech: "Python, MCP, Async IO, Data Visualization",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/baseball-stats-mcp/" },
@@ -30,8 +36,10 @@ export const projects: Project[] = [
   },
   {
     title: "BingeFlix",
+    feature: { image: "bingeflix", link: "Live Demo" },
+    category: "Web",
     description:
-      "BingeFlix helps users discover where to stream movies and shows, manage personalized watchlists, and receive AI-driven recommendations. Features include Google OAuth login, smart watchlist management, AI recommendation endpoints that analyze a user's watchlist to suggest titles, sports team tracking, and endpoints to fetch current streaming availability across platforms. Deployed frontend and backend demos are available.",
+      "A streaming guide that finds where to watch a title and recommends films and shows based on your watchlist.",
     links: [
       { label: "Backend GitHub", url: "https://github.com/aringadre76/bingeflix-backend" },
       { label: "Frontend GitHub", url: "https://github.com/aringadre76/bingeflix-frontend" },
@@ -41,8 +49,9 @@ export const projects: Project[] = [
   },
   {
     title: "Dino Game on Basys3",
+    category: "Systems",
     description:
-      "FPGA implementation of a simplified Chrome dinosaur game targeting the Basys3 board. Provides RTL modules for game objects, display drivers, testbenches for behavioral and gate-level simulation, and scripts to generate ROMs from PNG assets for hardware synthesis with Vivado/Yosys.",
+      "A dinosaur game for the Basys3 FPGA, with display drivers, hardware simulations, and tools for turning images into game assets.",
     tech: "SystemVerilog, FPGA (Basys3), Verilator, Vivado",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/dino-game" },
@@ -51,8 +60,9 @@ export const projects: Project[] = [
   },
   {
     title: "Real-Time Drawing Board",
+    category: "Web",
     description:
-      "Collaborative real-time drawing platform. Backend: Django + Django Channels with Redis channel layer for low-latency WebSocket messaging, stateless worker design and Docker deployment options. Frontend: Svelte-based client supporting responsive, low-latency drawing with smart interpolation and adaptive point handling. Includes development and deployment instructions, Vercel frontend deployment, and separate GitHub repos for frontend and backend.",
+      "A shared canvas that synchronizes strokes over WebSockets and smooths the lines between drawing points.",
     tech: "Django, Channels, Redis, WebSockets, Svelte",
     links: [
       { label: "Frontend GitHub", url: "https://github.com/aringadre76/real-time-drawing-board-frontend" },
@@ -62,8 +72,9 @@ export const projects: Project[] = [
   },
   {
     title: "Scholarly Research MCP Server",
+    category: "Data & AI",
     description:
-      "Consolidated MCP toolset for academic research: multi-source search (PubMed, ArXiv, Google Scholar), paper analysis, citation management and Firecrawl-enabled web research. Published NPM package and TypeScript tooling for integration with AI assistants.",
+      "An AI assistant integration for searching PubMed, arXiv, and Google Scholar, analyzing papers, and managing citations.",
     tech: "TypeScript, MCP, Web Scraping, OpenAI",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/mcp-for-research" },
@@ -72,8 +83,9 @@ export const projects: Project[] = [
   },
   {
     title: "Amazon Link Cleaner",
+    category: "Web",
     description:
-      "Small Python service that parses Amazon product URLs, extracts the ASIN and region, and returns a clean canonical product link. Supports direct path cleaning (like fxtwitter), short-link preservation (a.co / amzn.to), a programmatic /api/create endpoint for short-clean links, and an optional Docker deployment via docker-compose.",
+      "A Python service that extracts the product and region from an Amazon URL, then returns a clean link without tracking parameters.",
     tech: "Python, URL parsing, HTTP API, Docker",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/amazon-link-cleaner" },
@@ -81,7 +93,9 @@ export const projects: Project[] = [
   },
   {
     title: "HabitTracker",
-    description: "A React app for tracking habits with a calendar view.",
+    category: "Web",
+    description:
+      "A calendar for recording daily habits and reviewing progress over time.",
     tech: "React, Vite",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/habit-tracker/" },
@@ -90,8 +104,9 @@ export const projects: Project[] = [
   },
   {
     title: "Satisfactory Game Data API",
+    category: "Web",
     description:
-      "A REST API built with FastAPI that parses Satisfactory game descriptor files and serves structured data for items, recipes, buildings, miners, belts, transportation systems, and resource nodes. Includes filtering, search, production calculation endpoints, and auto-generated interactive Swagger/ReDoc documentation. Designed for factory planners, calculators, and automation scripts.",
+      "A searchable API that turns Satisfactory game files into item data, recipes, and production calculations for factory planners.",
     tech: "Python, FastAPI, Uvicorn, REST API, JSON",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/satisfactory-api" },
@@ -99,8 +114,9 @@ export const projects: Project[] = [
   },
   {
     title: "Austere Browser",
+    category: "Systems",
     description:
-      "Privacy-first, memory-efficient Chromium fork with aggressive bloat removal. Built on Ungoogled-Chromium with extensive component stripping (Safe Browsing, Sync, Translate, DRM, and dozens more), configurable memory management levels (30s to 1hr tab discard thresholds), reduced V8 heap limits (128MB vs 2GB), parallel downloading, enhanced privacy defaults (all telemetry disabled, third-party cookies blocked, WebRTC leak protection), and tab memory usage tooltips. Achieves ~84% memory reduction vs Chrome with 10 tabs open.",
+      "A custom Chromium build with adjustable tab suspension, lower memory limits, and fewer background services.",
     tech: "C++, Chromium, GN Build, Python, Bash, Linux",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/austere-browser" },
@@ -108,15 +124,17 @@ export const projects: Project[] = [
   },
   {
     title: "BananaSlug Emulator",
+    category: "Systems",
     description:
-      "Full C++17 emulator for a custom RISC-style architecture implementing CPU, memory subsystem, ROM loading and an SDL2-based GPU framebuffer. Includes a CMake build, automated test suite for instruction validation, and tooling to load .slug ROMs for interactive debugging and CI testing.",
+      "A C++ emulator for a custom processor architecture, with a virtual CPU, memory, ROM loading, and a graphical display.",
     tech: "C++17, SDL2, CMake, Emulator, Testing",
     links: [{ label: "GitHub", url: "https://github.com/aringadre76/cpp-emulator" }],
   },
   {
     title: "Distributed Task Queue System",
+    category: "Systems",
     description:
-      "Design and roadmap for a horizontally scalable task queue: Go-based microservices, Redis/RabbitMQ queues, PostgreSQL metadata, worker pool orchestration, and Prometheus/Grafana monitoring. Focused on reliability patterns (retries, dead-letter queues, circuit breakers) and Kubernetes deployment for auto-scaling.",
+      "A design for a distributed queue that assigns jobs to workers, retries failed tasks, and tracks system health.",
     tech: "Go, Redis, RabbitMQ, PostgreSQL, Kubernetes",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/distributed-task-queue" },
@@ -124,15 +142,17 @@ export const projects: Project[] = [
   },
   {
     title: "Easy Wireshark",
+    category: "Data & AI",
     description:
-      "LLM-assisted network traffic analyzer that wraps tshark to capture packets and uses a local LLM for natural-language query parsing and human-friendly protocol explanations. Supports real-time capture, command interpretation and a web UI for results.",
+      "A web interface that uses a local language model to interpret questions about network traffic and explain protocols.",
     tech: "Python, tshark, LLM, Network Analysis",
     links: [{ label: "GitHub", url: "https://github.com/aringadre76/easy-wireshark" }],
   },
   {
     title: "Image Classification Project",
+    category: "Data & AI",
     description:
-      "End-to-end PyTorch pipeline using ResNet-50: dataset preprocessing, train/validation splits, learning-rate scheduling and early stopping, and batch prediction for unlabeled images. Produces trained model artifacts (best_model.pth) and CSV prediction outputs suitable for downstream evaluation.",
+      "A PyTorch pipeline for training a ResNet-50 image classifier and exporting predictions for unlabeled images.",
     tech: "Python, PyTorch, ResNet-50, Data Processing",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/ImageClassifcationModel" },
@@ -140,15 +160,17 @@ export const projects: Project[] = [
   },
   {
     title: "Intermediate Representation Compiler",
+    category: "Systems",
     description:
-      "Course project implementing a lexical scanner, parser/AST builder, IR generator and a local value numbering optimization pass. Includes test harnesses and scripts to compile source files to IR and apply optimization passes as part of the CSE110A homework pipeline.",
+      "A compiler that parses source code, produces an intermediate representation, and removes redundant calculations.",
     tech: "Python, Compiler Design, IR, Optimization",
     links: [{ label: "GitHub", url: "https://github.com/aringadre76/ir-compiler" }],
   },
   {
     title: "OpenBiomechanics Injury Risk Assessment",
+    category: "Data & AI",
     description:
-      "Machine-learning pipeline for pitcher injury risk using high-fidelity biomechanical time-series data. Extracts 195+ features, performs temporal feature engineering, and runs ensemble models for clinical risk stratification (documented metrics and processing throughput).",
+      "A machine learning pipeline that extracts more than 195 features from pitching motion data to study injury risk.",
     tech: "Python, ML, Time-series Feature Engineering",
     links: [
       { label: "GitHub", url: "https://github.com/aringadre76/baseball-injury-risk-assessment/" },
@@ -197,47 +219,23 @@ export const experiences: Experience[] = [
   },
 ];
 
-export const aboutParagraphs: string[] = [
-  "Hello! I’m Arin, currently pursuing a Master’s in Applied Data Intelligence at San Jose State University, and I hold a B.A. in Network and Digital Technology from UC Santa Cruz. I’m passionate about building scalable applications and exploring new technologies, and I’m actively seeking opportunities where I can contribute my skills in machine learning, software development, and system optimization to transformative projects.",
-  "Examples of my work include the Baseball Stats MCP Server — a comprehensive baseball analytics MCP server exposing 32 analysis tools and real-time MLB/Statcast integrations; the OpenBiomechanics injury risk assessment pipeline (ML-based pitcher injury prediction with 195+ biomechanical features); and the Scholarly Research MCP Server for consolidated academic search and analysis. My work focuses on production-ready tooling, observability, and making research-grade analytics accessible via APIs and MCP tools.",
-  "Recent experience: at Nutanix I built a containerized CPU benchmarking platform for LLM inference with Docker Compose, added a Streamlit UI for 10+ models, and instrumented Prometheus/Grafana with a SQLite backend—raising deployment consistency to 95% and enabling data-driven performance analysis. At The Difference I architected Flutter components, integrated eight third‑party APIs, and implemented GitHub Actions CI/CD to speed and stabilize deployments.",
-  "With expertise across Python, C++, React, Flutter, Django, and ML frameworks, I enjoy turning complex systems into reliable products. Let’s connect and build something impactful.",
-];
-
-export const roles: string[] = [
-  "ml/ai engineer",
-  "full-stack developer",
-  "creative technologist",
-  "problem solver",
-];
-
-export const heroDescription =
-  "Building innovative solutions at the intersection of technology and human experience.";
-
-export type ContactLink = {
-  title: string;
-  value: string;
-  href: string;
-  note: string;
-};
-
-export const contactLinks: ContactLink[] = [
+export const contactLinks = [
   {
-    title: "email",
+    icon: "email",
+    title: "Email",
     value: "aringadre@gmail.com",
     href: "mailto:aringadre@gmail.com",
-    note: "best way to reach me",
   },
   {
-    title: "linkedin",
-    value: "linkedin.com/in/arin-gadre",
-    href: "https://www.linkedin.com/in/arin-gadre",
-    note: "professional network",
-  },
-  {
-    title: "github",
+    icon: "github",
+    title: "GitHub",
     value: "github.com/aringadre76",
     href: "https://github.com/aringadre76",
-    note: "code repositories",
   },
-];
+  {
+    icon: "linkedin",
+    title: "LinkedIn",
+    value: "linkedin.com/in/arin-gadre",
+    href: "https://www.linkedin.com/in/arin-gadre",
+  },
+] as const;

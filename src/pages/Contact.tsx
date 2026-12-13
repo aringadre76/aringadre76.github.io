@@ -1,33 +1,28 @@
 import { contactLinks } from "../content";
-import { Reveal, SectionHead } from "../components/ui";
+import { Icon, PageTitle } from "../components/ui";
 
 export default function Contact() {
   return (
-    <section className="page">
-      <SectionHead title="contact" />
-      <ul className="contact-list">
-        {contactLinks.map((contact, i) => (
-          <li key={contact.title}>
-            <Reveal delay={i * 80}>
-              <div className="card contact-card">
-                <h2>{contact.title}</h2>
-                <a href={contact.href}>{contact.value}</a>
-                <p className="contact-note">{contact.note}</p>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
-      <Reveal delay={240}>
-        <p className="contact-cta">
-          <a
-            className="btn"
-            href="mailto:aringadre@gmail.com"
-          >
-            [ send an email ]
-          </a>
+    <>
+      <PageTitle title="Get in touch" />
+      <div className="wrap page contact">
+        <p className="lead">
+          I’m open to software engineering and machine learning roles.
+          Email is the best way to reach me.
         </p>
-      </Reveal>
-    </section>
+        <ul className="contact-list">
+          {contactLinks.map(({ icon, title, href, value }) => (
+            <li key={icon}>
+              <a href={href}>
+                <Icon name={icon} />
+                <strong>{title}</strong>
+                <span>{value}</span>
+                <Icon name="external" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }
