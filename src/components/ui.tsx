@@ -25,14 +25,11 @@ export function Reveal({
   );
 }
 
-/** "$ title ─────────" page heading with a terminal prompt mark. */
+/** Clear, consistent heading for each portfolio page. */
 export function SectionHead({ title }: { title: string }) {
   return (
     <Reveal>
       <div className="section-head">
-        <span className="prompt-sign" aria-hidden="true">
-          $
-        </span>
         <h1>{title}</h1>
         <span className="head-rule" aria-hidden="true" />
       </div>

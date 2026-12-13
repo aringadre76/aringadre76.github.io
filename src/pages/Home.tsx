@@ -3,11 +3,7 @@ import { heroDescription, roles } from "../content";
 import { useTypewriter } from "../hooks";
 import { Reveal } from "../components/ui";
 
-const BANNER = ` ███  ████  █████  █   █
- █ █  ██ █    ██  ██  █
- ███  ████    ██  █ █ █
- █ █  ██ █    ██  █  ██
- █ █  ██ █  █████  █   █`;
+const BANNER = "SOFTWARE  ·  DATA  ·  AI";
 
 export default function Home() {
   const role = useTypewriter(roles);
@@ -19,12 +15,7 @@ export default function Home() {
       </pre>
       <h1 className="hero-name">Arin Gadre</h1>
       <Reveal>
-        <p className="hero-prompt">
-          <span className="prompt-sign" aria-hidden="true">
-            arin@portfolio:~$
-          </span>{" "}
-          <code>whoami</code>
-        </p>
+        <p className="hero-prompt">Software engineer · Applied data science</p>
       </Reveal>
       <p className="hero-role">
         <span className="role-label" aria-hidden="true">
@@ -42,10 +33,10 @@ export default function Home() {
       <Reveal delay={150}>
         <div className="hero-actions">
           <Link className="btn" to="/contact">
-            [ get in touch ]
+            Get in touch
           </Link>
           <Link className="btn btn-ghost" to="/projects">
-            [ view projects ]
+            View projects
           </Link>
         </div>
       </Reveal>
