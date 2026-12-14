@@ -44,16 +44,7 @@ export default function Home() {
           <div className="bridge">
             <img src="/art/golden-gate.svg" alt="" width="1040" height="540" fetchPriority="high" />
             <svg viewBox="0 0 1040 540" preserveAspectRatio="none" className="light-trail">
-              <defs>
-                <linearGradient id="trail">
-                  <stop stopColor="#3bdcff" stopOpacity="0" />
-                  <stop offset="1" stopColor="white" />
-                </linearGradient>
-              </defs>
-              <g>
-                <path d="M-92 16 0 -1.5V1.5Z" fill="url(#trail)" />
-                <circle r="2.2" fill="white" />
-              </g>
+              <path d="M-32 5.6 0 0" stroke="white" strokeWidth="5" strokeLinecap="round" />
             </svg>
           </div>
         </div>
