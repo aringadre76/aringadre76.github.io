@@ -21,6 +21,17 @@ type Props = {
   mouseInteractionRadius?: number;
 };
 
+const hexToRgb = (hex: string): [number, number, number] => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result
+    ? [
+        parseInt(result[1], 16) / 255,
+        parseInt(result[2], 16) / 255,
+        parseInt(result[3], 16) / 255,
+      ]
+    : [1, 1, 1];
+};
+
 const RippleGrid: React.FC<Props> = ({
   enableRainbow = false,
   gridColor = "#ffffff",
@@ -39,21 +50,28 @@ const RippleGrid: React.FC<Props> = ({
   const mousePositionRef = useRef({ x: 0.5, y: 0.5 });
   const targetMouseRef = useRef({ x: 0.5, y: 0.5 });
   const mouseInfluenceRef = useRef(0);
-  const uniformsRef = useRef<any>(null);
+  const uniforms = useRef({
+    iTime: { value: 0 },
+    iResolution: { value: [1, 1] },
+    enableRainbow: { value: enableRainbow },
+    gridColor: { value: hexToRgb(gridColor) },
+    rippleIntensity: { value: rippleIntensity },
+    gridSize: { value: gridSize },
+    gridThickness: { value: gridThickness },
+    fadeDistance: { value: fadeDistance },
+    vignetteStrength: { value: vignetteStrength },
+    glowIntensity: { value: glowIntensity },
+    opacity: { value: opacity },
+    gridRotation: { value: gridRotation },
+    mouseInteraction: { value: mouseInteraction },
+    mousePosition: { value: [0.5, 0.5] },
+    mouseInfluence: { value: 0 },
+    mouseInteractionRadius: { value: mouseInteractionRadius },
+  }).current;
 
   useEffect(() => {
-    if (!containerRef.current) return;
-
-    const hexToRgb = (hex: string): [number, number, number] => {
-      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-      return result
-        ? [
-            parseInt(result[1], 16) / 255,
-            parseInt(result[2], 16) / 255,
-            parseInt(result[3], 16) / 255,
-          ]
-        : [1, 1, 1];
-    };
+    const container = containerRef.current;
+    if (!container) return;
 
     const renderer = new Renderer({
       dpr: Math.min(window.devicePixelRatio, 2),
@@ -64,7 +82,7 @@ const RippleGrid: React.FC<Props> = ({
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.canvas.style.width = "100%";
     gl.canvas.style.height = "100%";
-    containerRef.current.appendChild(gl.canvas);
+    container.appendChild(gl.canvas);
 
     const vert = `
 attribute vec2 position;
@@ -167,63 +185,40 @@ void main() {
     gl_FragColor = vec4(color * t * finalFade * opacity, alpha);
 }`;
 
-    const uniforms = {
-      iTime: { value: 0 },
-      iResolution: { value: [1, 1] },
-      enableRainbow: { value: enableRainbow },
-      gridColor: { value: hexToRgb(gridColor) },
-      rippleIntensity: { value: rippleIntensity },
-      gridSize: { value: gridSize },
-      gridThickness: { value: gridThickness },
-      fadeDistance: { value: fadeDistance },
-      vignetteStrength: { value: vignetteStrength },
-      glowIntensity: { value: glowIntensity },
-      opacity: { value: opacity },
-      gridRotation: { value: gridRotation },
-      mouseInteraction: { value: mouseInteraction },
-      mousePosition: { value: [0.5, 0.5] },
-      mouseInfluence: { value: 0 },
-      mouseInteractionRadius: { value: mouseInteractionRadius },
-    };
-
-    uniformsRef.current = uniforms;
-
     const geometry = new Triangle(gl);
     const program = new Program(gl, { vertex: vert, fragment: frag, uniforms });
     const mesh = new Mesh(gl, { geometry, program });
 
     const resize = () => {
-      const { clientWidth: w, clientHeight: h } = containerRef.current!;
+      const { clientWidth: w, clientHeight: h } = container;
       renderer.setSize(w, h);
       uniforms.iResolution.value = [w, h];
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (!mouseInteraction || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
+      if (!uniforms.mouseInteraction.value) return;
+      const rect = container.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width;
       const y = 1.0 - (e.clientY - rect.top) / rect.height; // Flip Y coordinate
       targetMouseRef.current = { x, y };
     };
 
     const handleMouseEnter = () => {
-      if (!mouseInteraction) return;
+      if (!uniforms.mouseInteraction.value) return;
       mouseInfluenceRef.current = 1.0;
     };
 
     const handleMouseLeave = () => {
-      if (!mouseInteraction) return;
       mouseInfluenceRef.current = 0.0;
     };
 
     window.addEventListener("resize", resize);
-    if (mouseInteraction) {
-      containerRef.current.addEventListener("mousemove", handleMouseMove);
-      containerRef.current.addEventListener("mouseenter", handleMouseEnter);
-      containerRef.current.addEventListener("mouseleave", handleMouseLeave);
-    }
+    container.addEventListener("mousemove", handleMouseMove);
+    container.addEventListener("mouseenter", handleMouseEnter);
+    container.addEventListener("mouseleave", handleMouseLeave);
     resize();
 
+    let frame: number;
     const render = (t: number) => {
       uniforms.iTime.value = t * 0.001;
 
@@ -244,56 +239,38 @@ void main() {
       ];
 
       renderer.render({ scene: mesh });
-      requestAnimationFrame(render);
+      frame = requestAnimationFrame(render);
     };
 
-    requestAnimationFrame(render);
+    frame = requestAnimationFrame(render);
 
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
-      if (mouseInteraction && containerRef.current) {
-        containerRef.current.removeEventListener("mousemove", handleMouseMove);
-        containerRef.current.removeEventListener(
-          "mouseenter",
-          handleMouseEnter,
-        );
-        containerRef.current.removeEventListener(
-          "mouseleave",
-          handleMouseLeave,
-        );
-      }
-      renderer.gl.getExtension("WEBGL_lose_context")?.loseContext();
-      containerRef.current?.removeChild(gl.canvas);
+      container.removeEventListener("mousemove", handleMouseMove);
+      container.removeEventListener("mouseenter", handleMouseEnter);
+      container.removeEventListener("mouseleave", handleMouseLeave);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      gl.canvas.remove();
     };
-  }, []);
+  }, [uniforms]);
 
   useEffect(() => {
-    if (!uniformsRef.current) return;
-
-    const hexToRgb = (hex: string): [number, number, number] => {
-      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-      return result
-        ? [
-            parseInt(result[1], 16) / 255,
-            parseInt(result[2], 16) / 255,
-            parseInt(result[3], 16) / 255,
-          ]
-        : [1, 1, 1];
-    };
-
-    uniformsRef.current.enableRainbow.value = enableRainbow;
-    uniformsRef.current.gridColor.value = hexToRgb(gridColor);
-    uniformsRef.current.rippleIntensity.value = rippleIntensity;
-    uniformsRef.current.gridSize.value = gridSize;
-    uniformsRef.current.gridThickness.value = gridThickness;
-    uniformsRef.current.fadeDistance.value = fadeDistance;
-    uniformsRef.current.vignetteStrength.value = vignetteStrength;
-    uniformsRef.current.glowIntensity.value = glowIntensity;
-    uniformsRef.current.opacity.value = opacity;
-    uniformsRef.current.gridRotation.value = gridRotation;
-    uniformsRef.current.mouseInteraction.value = mouseInteraction;
-    uniformsRef.current.mouseInteractionRadius.value = mouseInteractionRadius;
+    uniforms.enableRainbow.value = enableRainbow;
+    uniforms.gridColor.value = hexToRgb(gridColor);
+    uniforms.rippleIntensity.value = rippleIntensity;
+    uniforms.gridSize.value = gridSize;
+    uniforms.gridThickness.value = gridThickness;
+    uniforms.fadeDistance.value = fadeDistance;
+    uniforms.vignetteStrength.value = vignetteStrength;
+    uniforms.glowIntensity.value = glowIntensity;
+    uniforms.opacity.value = opacity;
+    uniforms.gridRotation.value = gridRotation;
+    uniforms.mouseInteraction.value = mouseInteraction;
+    if (!mouseInteraction) mouseInfluenceRef.current = 0;
+    uniforms.mouseInteractionRadius.value = mouseInteractionRadius;
   }, [
+    uniforms,
     enableRainbow,
     gridColor,
     rippleIntensity,

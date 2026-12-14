@@ -5,7 +5,6 @@
 import React, {
   type CSSProperties,
   type PropsWithChildren,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -35,89 +34,52 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
   const filterId = `turbulent-displace-${rawId}`;
   const svgRef = useRef<SVGSVGElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const strokeRef = useRef<HTMLDivElement | null>(null);
+  const duration = `${Math.max(0.001, 6 / (speed || 1))}s`;
 
-  const updateAnim = () => {
+  useLayoutEffect(() => {
     const svg = svgRef.current;
     const host = rootRef.current;
     if (!svg || !host) return;
 
-    if (strokeRef.current) {
-      strokeRef.current.style.filter = `url(#${filterId})`;
-    }
-
-    const width = Math.max(
-      1,
-      Math.round(host.clientWidth || host.getBoundingClientRect().width || 0),
+    const dx = svg.querySelectorAll<SVGAnimateElement>(
+      'feOffset > animate[attributeName="dx"]',
     );
-    const height = Math.max(
-      1,
-      Math.round(host.clientHeight || host.getBoundingClientRect().height || 0),
+    const dy = svg.querySelectorAll<SVGAnimateElement>(
+      'feOffset > animate[attributeName="dy"]',
     );
+    if (dx.length < 2 || dy.length < 2) return;
 
-    const dyAnims = Array.from(
-      svg.querySelectorAll<SVGAnimateElement>(
-        'feOffset > animate[attributeName="dy"]',
-      ),
-    );
-    if (dyAnims.length >= 2) {
-      dyAnims[0].setAttribute("values", `${height}; 0`);
-      dyAnims[1].setAttribute("values", `0; -${height}`);
-    }
+    let frame: number | undefined;
+    const updateAnim = () => {
+      const bounds = host.getBoundingClientRect();
+      const width = Math.max(1, Math.round(host.clientWidth || bounds.width));
+      const height = Math.max(1, Math.round(host.clientHeight || bounds.height));
+      dx[0].setAttribute("values", `${width}; 0`);
+      dx[1].setAttribute("values", `0; -${width}`);
+      dy[0].setAttribute("values", `${height}; 0`);
+      dy[1].setAttribute("values", `0; -${height}`);
 
-    const dxAnims = Array.from(
-      svg.querySelectorAll<SVGAnimateElement>(
-        'feOffset > animate[attributeName="dx"]',
-      ),
-    );
-    if (dxAnims.length >= 2) {
-      dxAnims[0].setAttribute("values", `${width}; 0`);
-      dxAnims[1].setAttribute("values", `0; -${width}`);
-    }
-
-    const baseDur = 6;
-    const dur = Math.max(0.001, baseDur / (speed || 1));
-    [...dyAnims, ...dxAnims].forEach((a) => a.setAttribute("dur", `${dur}s`));
-
-    const disp = svg.querySelector("feDisplacementMap");
-    if (disp) disp.setAttribute("scale", String(30 * (chaos || 1)));
-
-    const filterEl = svg.querySelector<SVGFilterElement>(
-      `#${CSS.escape(filterId)}`,
-    );
-    if (filterEl) {
-      filterEl.setAttribute("x", "-200%");
-      filterEl.setAttribute("y", "-200%");
-      filterEl.setAttribute("width", "500%");
-      filterEl.setAttribute("height", "500%");
-    }
-
-    requestAnimationFrame(() => {
-      [...dyAnims, ...dxAnims].forEach((a: any) => {
-        if (typeof a.beginElement === "function") {
-          try {
-            a.beginElement();
-          } catch {}
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        for (const animation of [...dx, ...dy]) {
+          animation.beginElement?.();
         }
       });
-    });
-  };
+    };
 
-  useEffect(() => {
+    const observer = new ResizeObserver(updateAnim);
+    observer.observe(host);
     updateAnim();
-  }, [speed, chaos]);
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [duration]);
 
-  useLayoutEffect(() => {
-    if (!rootRef.current) return;
-    const ro = new ResizeObserver(() => updateAnim());
-    ro.observe(rootRef.current);
-    updateAnim();
-    return () => ro.disconnect();
-  }, []);
-
-  const vars: CSSProperties = {
-    ["--electric-border-color" as any]: color,
-    ["--eb-border-width" as any]: `${thickness}px`,
+  const vars = {
+    "--electric-border-color": color,
+    "--eb-border-width": `${thickness}px`,
   };
 
   return (
@@ -131,10 +93,10 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
           <filter
             id={filterId}
             colorInterpolationFilters="sRGB"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
+            x="-200%"
+            y="-200%"
+            width="500%"
+            height="500%"
           >
             <feTurbulence
               type="turbulence"
@@ -147,7 +109,7 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
               <animate
                 attributeName="dy"
                 values="700; 0"
-                dur="6s"
+                dur={duration}
                 repeatCount="indefinite"
                 calcMode="linear"
               />
@@ -164,7 +126,7 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
               <animate
                 attributeName="dy"
                 values="0; -700"
-                dur="6s"
+                dur={duration}
                 repeatCount="indefinite"
                 calcMode="linear"
               />
@@ -181,7 +143,7 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
               <animate
                 attributeName="dx"
                 values="490; 0"
-                dur="6s"
+                dur={duration}
                 repeatCount="indefinite"
                 calcMode="linear"
               />
@@ -198,7 +160,7 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
               <animate
                 attributeName="dx"
                 values="0; -490"
-                dur="6s"
+                dur={duration}
                 repeatCount="indefinite"
                 calcMode="linear"
               />
@@ -215,7 +177,7 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
             <feDisplacementMap
               in="SourceGraphic"
               in2="combinedNoise"
-              scale="30"
+              scale={30 * (chaos || 1)}
               xChannelSelector="R"
               yChannelSelector="B"
             />
@@ -224,7 +186,7 @@ const ElectricBorder: React.FC<ElectricBorderProps> = ({
       </svg>
 
       <div className="eb-layers">
-        <div ref={strokeRef} className="eb-stroke" />
+        <div className="eb-stroke" style={{ filter: `url(#${filterId})` }} />
         <div className="eb-glow-1" />
         <div className="eb-glow-2" />
         <div className="eb-background-glow" />

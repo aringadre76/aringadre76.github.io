@@ -560,64 +560,67 @@ export default function LiquidEther({
 }
 `;
 
-    type Uniforms = Record<string, { value: any }>;
+    type Target = THREE.WebGLRenderTarget;
+    type PassInput = { cellScale: THREE.Vector2; dst: Target };
+    type FieldInput = PassInput & { boundarySpace: THREE.Vector2; src: Target };
+    type Uniform = THREE.IUniform<number | boolean | THREE.Vector2 | THREE.Texture>;
 
     class ShaderPass {
-      props: any;
-      uniforms?: Uniforms;
-      scene: THREE.Scene | null = null;
-      camera: THREE.Camera | null = null;
-      material: THREE.RawShaderMaterial | null = null;
-      geometry: THREE.BufferGeometry | null = null;
-      plane: THREE.Mesh | null = null;
-      constructor(props: any) {
-        this.props = props || {};
-        this.uniforms = this.props.material?.uniforms;
-      }
-      init(..._args: any[]) {
-        this.scene = new THREE.Scene();
-        this.camera = new THREE.Camera();
-        if (this.uniforms) {
-          this.material = new THREE.RawShaderMaterial(this.props.material);
-          this.geometry = new THREE.PlaneGeometry(2, 2);
-          this.plane = new THREE.Mesh(this.geometry, this.material);
-          this.scene.add(this.plane);
+      protected readonly scene = new THREE.Scene();
+      private readonly camera = new THREE.Camera();
+      private readonly output: Target;
+      protected readonly uniforms: Record<string, Uniform>;
+
+      constructor(
+        output: Target,
+        fragmentShader?: string,
+        uniforms: Record<string, Uniform> = {},
+      ) {
+        this.output = output;
+        this.uniforms = uniforms;
+        if (fragmentShader) {
+          const material = new THREE.RawShaderMaterial({
+            vertexShader: face_vert,
+            fragmentShader,
+            uniforms,
+          });
+          this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
         }
       }
-      update(..._args: any[]) {
-        if (!Common.renderer || !this.scene || !this.camera) return;
-        Common.renderer.setRenderTarget(this.props.output || null);
+
+      protected render(target = this.output) {
+        if (!Common.renderer) return;
+        Common.renderer.setRenderTarget(target);
         Common.renderer.render(this.scene, this.camera);
         Common.renderer.setRenderTarget(null);
+      }
+
+      // Each iteration reads the previous result and writes to the other buffer.
+      protected iterate(steps: number, alternate: Target, input: Uniform) {
+        let result: Target | undefined;
+        for (let i = 0; i < steps; i++) {
+          input.value = (result ?? alternate).texture;
+          result = i % 2 === 0 ? this.output : alternate;
+          this.render(result);
+        }
+        return result;
       }
     }
 
     class Advection extends ShaderPass {
-      line!: THREE.LineSegments;
-      constructor(simProps: any) {
-        super({
-          material: {
-            vertexShader: face_vert,
-            fragmentShader: advection_frag,
-            uniforms: {
-              boundarySpace: { value: simProps.cellScale },
-              px: { value: simProps.cellScale },
-              fboSize: { value: simProps.fboSize },
-              velocity: { value: simProps.src.texture },
-              dt: { value: simProps.dt },
-              isBFECC: { value: true },
-            },
-          },
-          output: simProps.dst,
+      private readonly line: THREE.LineSegments;
+
+      constructor(
+        props: PassInput & { fboSize: THREE.Vector2; src: Target; dt: number },
+      ) {
+        super(props.dst, advection_frag, {
+          boundarySpace: { value: props.cellScale },
+          px: { value: props.cellScale },
+          fboSize: { value: props.fboSize },
+          velocity: { value: props.src.texture },
+          dt: { value: props.dt },
+          isBFECC: { value: true },
         });
-        this.uniforms = this.props.material.uniforms;
-        this.init();
-      }
-      init() {
-        super.init();
-        this.createBoundary();
-      }
-      createBoundary() {
         const boundaryG = new THREE.BufferGeometry();
         const vertices_boundary = new Float32Array([
           -1, -1, 0, -1, 1, 0, -1, 1, 0, 1, 1, 0, 1, 1, 0, 1, -1, 0, 1, -1, 0,
@@ -630,62 +633,50 @@ export default function LiquidEther({
         const boundaryM = new THREE.RawShaderMaterial({
           vertexShader: line_vert,
           fragmentShader: advection_frag,
-          uniforms: this.uniforms!,
+          uniforms: this.uniforms,
         });
         this.line = new THREE.LineSegments(boundaryG, boundaryM);
-        this.scene!.add(this.line);
+        this.scene.add(this.line);
       }
-      update(...args: any[]) {
-        const { dt, isBounce, BFECC } = (args[0] || {}) as {
-          dt?: number;
-          isBounce?: boolean;
-          BFECC?: boolean;
-        };
-        if (!this.uniforms) return;
-        if (typeof dt === "number") this.uniforms.dt.value = dt;
-        if (typeof isBounce === "boolean") this.line.visible = isBounce;
-        if (typeof BFECC === "boolean") this.uniforms.isBFECC.value = BFECC;
-        super.update();
+      update({ dt, isBounce, BFECC }: Pick<SimOptions, "dt" | "isBounce" | "BFECC">) {
+        this.uniforms.dt.value = dt;
+        this.line.visible = isBounce;
+        this.uniforms.isBFECC.value = BFECC;
+        this.render();
       }
     }
 
     class ExternalForce extends ShaderPass {
-      mouse!: THREE.Mesh;
-      constructor(simProps: any) {
-        super({ output: simProps.dst });
-        this.init(simProps);
-      }
-      init(simProps: any) {
-        super.init();
-        const mouseG = new THREE.PlaneGeometry(1, 1);
-        const mouseM = new THREE.RawShaderMaterial({
+      private readonly force = new THREE.Vector2();
+      private readonly center = new THREE.Vector2();
+      private readonly scale = new THREE.Vector2();
+
+      constructor(props: PassInput & { cursor_size: number }) {
+        super(props.dst);
+        this.scale.setScalar(props.cursor_size);
+        const material = new THREE.RawShaderMaterial({
           vertexShader: mouse_vert,
           fragmentShader: externalForce_frag,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           uniforms: {
-            px: { value: simProps.cellScale },
-            force: { value: new THREE.Vector2(0, 0) },
-            center: { value: new THREE.Vector2(0, 0) },
-            scale: {
-              value: new THREE.Vector2(
-                simProps.cursor_size,
-                simProps.cursor_size,
-              ),
-            },
+            px: { value: props.cellScale },
+            force: { value: this.force },
+            center: { value: this.center },
+            scale: { value: this.scale },
           },
         });
-        this.mouse = new THREE.Mesh(mouseG, mouseM);
-        this.scene!.add(this.mouse);
+        this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material));
       }
-      update(...args: any[]) {
-        const props = args[0] || {};
-        const forceX = (Mouse.diff.x / 2) * (props.mouse_force || 0);
-        const forceY = (Mouse.diff.y / 2) * (props.mouse_force || 0);
-        const cellScale = props.cellScale || { x: 1, y: 1 };
-        const cursorSize = props.cursor_size || 0;
-        const cursorSizeX = cursorSize * cellScale.x;
-        const cursorSizeY = cursorSize * cellScale.y;
+
+      update({ mouse_force, cursor_size, cellScale }: {
+        mouse_force: number;
+        cursor_size: number;
+        cellScale: THREE.Vector2;
+      }) {
+        this.force.copy(Mouse.diff).multiplyScalar(mouse_force / 2);
+        const cursorSizeX = cursor_size * cellScale.x;
+        const cursorSizeY = cursor_size * cellScale.y;
         const centerX = Math.min(
           Math.max(Mouse.coords.x, -1 + cursorSizeX + cellScale.x * 2),
           1 - cursorSizeX - cellScale.x * 2,
@@ -694,170 +685,98 @@ export default function LiquidEther({
           Math.max(Mouse.coords.y, -1 + cursorSizeY + cellScale.y * 2),
           1 - cursorSizeY - cellScale.y * 2,
         );
-        const uniforms = (this.mouse.material as THREE.RawShaderMaterial)
-          .uniforms;
-        uniforms.force.value.set(forceX, forceY);
-        uniforms.center.value.set(centerX, centerY);
-        uniforms.scale.value.set(cursorSize, cursorSize);
-        super.update();
+        this.center.set(centerX, centerY);
+        this.scale.setScalar(cursor_size);
+        this.render();
       }
     }
 
     class Viscous extends ShaderPass {
-      constructor(simProps: any) {
-        super({
-          material: {
-            vertexShader: face_vert,
-            fragmentShader: viscous_frag,
-            uniforms: {
-              boundarySpace: { value: simProps.boundarySpace },
-              velocity: { value: simProps.src.texture },
-              velocity_new: { value: simProps.dst_.texture },
-              v: { value: simProps.viscous },
-              px: { value: simProps.cellScale },
-              dt: { value: simProps.dt },
-            },
-          },
-          output: simProps.dst,
-          output0: simProps.dst_,
-          output1: simProps.dst,
+      private readonly alternate: Target;
+
+      constructor(
+        props: FieldInput & { alternate: Target; viscous: number; dt: number },
+      ) {
+        super(props.dst, viscous_frag, {
+          boundarySpace: { value: props.boundarySpace },
+          velocity: { value: props.src.texture },
+          velocity_new: { value: props.alternate.texture },
+          v: { value: props.viscous },
+          px: { value: props.cellScale },
+          dt: { value: props.dt },
         });
-        this.init();
+        this.alternate = props.alternate;
       }
-      update(...args: any[]) {
-        const { viscous, iterations, dt } = (args[0] || {}) as {
-          viscous?: number;
-          iterations?: number;
-          dt?: number;
-        };
-        if (!this.uniforms) return;
-        let fbo_in: any, fbo_out: any;
-        if (typeof viscous === "number") this.uniforms.v.value = viscous;
-        const iter = iterations ?? 0;
-        for (let i = 0; i < iter; i++) {
-          if (i % 2 === 0) {
-            fbo_in = this.props.output0;
-            fbo_out = this.props.output1;
-          } else {
-            fbo_in = this.props.output1;
-            fbo_out = this.props.output0;
-          }
-          this.uniforms.velocity_new.value = fbo_in.texture;
-          this.props.output = fbo_out;
-          if (typeof dt === "number") this.uniforms.dt.value = dt;
-          super.update();
-        }
-        return fbo_out;
+
+      update({ viscous, iterations, dt }: { viscous: number; iterations: number; dt: number }) {
+        this.uniforms.v.value = viscous;
+        this.uniforms.dt.value = dt;
+        return this.iterate(iterations, this.alternate, this.uniforms.velocity_new);
       }
     }
 
     class Divergence extends ShaderPass {
-      constructor(simProps: any) {
-        super({
-          material: {
-            vertexShader: face_vert,
-            fragmentShader: divergence_frag,
-            uniforms: {
-              boundarySpace: { value: simProps.boundarySpace },
-              velocity: { value: simProps.src.texture },
-              px: { value: simProps.cellScale },
-              dt: { value: simProps.dt },
-            },
-          },
-          output: simProps.dst,
+      constructor(props: FieldInput & { dt: number }) {
+        super(props.dst, divergence_frag, {
+          boundarySpace: { value: props.boundarySpace },
+          velocity: { value: props.src.texture },
+          px: { value: props.cellScale },
+          dt: { value: props.dt },
         });
-        this.init();
       }
-      update(...args: any[]) {
-        const { vel } = (args[0] || {}) as { vel?: any };
-        if (this.uniforms && vel) {
-          this.uniforms.velocity.value = vel.texture;
-        }
-        super.update();
+
+      update({ vel }: { vel: Target | undefined }) {
+        if (vel) this.uniforms.velocity.value = vel.texture;
+        this.render();
       }
     }
 
     class Poisson extends ShaderPass {
-      constructor(simProps: any) {
-        super({
-          material: {
-            vertexShader: face_vert,
-            fragmentShader: poisson_frag,
-            uniforms: {
-              boundarySpace: { value: simProps.boundarySpace },
-              pressure: { value: simProps.dst_.texture },
-              divergence: { value: simProps.src.texture },
-              px: { value: simProps.cellScale },
-            },
-          },
-          output: simProps.dst,
-          output0: simProps.dst_,
-          output1: simProps.dst,
+      private readonly alternate: Target;
+
+      constructor(props: FieldInput & { alternate: Target }) {
+        super(props.dst, poisson_frag, {
+          boundarySpace: { value: props.boundarySpace },
+          pressure: { value: props.alternate.texture },
+          divergence: { value: props.src.texture },
+          px: { value: props.cellScale },
         });
-        this.init();
+        this.alternate = props.alternate;
       }
-      update(...args: any[]) {
-        const { iterations } = (args[0] || {}) as { iterations?: number };
-        let p_in: any, p_out: any;
-        const iter = iterations ?? 0;
-        for (let i = 0; i < iter; i++) {
-          if (i % 2 === 0) {
-            p_in = this.props.output0;
-            p_out = this.props.output1;
-          } else {
-            p_in = this.props.output1;
-            p_out = this.props.output0;
-          }
-          if (this.uniforms) this.uniforms.pressure.value = p_in.texture;
-          this.props.output = p_out;
-          super.update();
-        }
-        return p_out;
+
+      update({ iterations }: { iterations: number }) {
+        return this.iterate(iterations, this.alternate, this.uniforms.pressure);
       }
     }
 
     class Pressure extends ShaderPass {
-      constructor(simProps: any) {
-        super({
-          material: {
-            vertexShader: face_vert,
-            fragmentShader: pressure_frag,
-            uniforms: {
-              boundarySpace: { value: simProps.boundarySpace },
-              pressure: { value: simProps.src_p.texture },
-              velocity: { value: simProps.src_v.texture },
-              px: { value: simProps.cellScale },
-              dt: { value: simProps.dt },
-            },
-          },
-          output: simProps.dst,
+      constructor(props: PassInput & {
+        boundarySpace: THREE.Vector2;
+        src_p: Target;
+        src_v: Target;
+        dt: number;
+      }) {
+        super(props.dst, pressure_frag, {
+          boundarySpace: { value: props.boundarySpace },
+          pressure: { value: props.src_p.texture },
+          velocity: { value: props.src_v.texture },
+          px: { value: props.cellScale },
+          dt: { value: props.dt },
         });
-        this.init();
       }
-      update(...args: any[]) {
-        const { vel, pressure } = (args[0] || {}) as {
-          vel?: any;
-          pressure?: any;
-        };
-        if (this.uniforms && vel && pressure) {
+
+      update({ vel, pressure }: { vel: Target | undefined; pressure: Target | undefined }) {
+        if (vel && pressure) {
           this.uniforms.velocity.value = vel.texture;
           this.uniforms.pressure.value = pressure.texture;
         }
-        super.update();
+        this.render();
       }
     }
 
     class Simulation {
       options: SimOptions;
-      fbos: Record<string, THREE.WebGLRenderTarget | null> = {
-        vel_0: null,
-        vel_1: null,
-        vel_viscous0: null,
-        vel_viscous1: null,
-        div: null,
-        pressure_0: null,
-        pressure_1: null,
-      };
+      readonly fbos: ReturnType<Simulation["createAllFBO"]>;
       fboSize = new THREE.Vector2();
       cellScale = new THREE.Vector2();
       boundarySpace = new THREE.Vector2();
@@ -881,11 +800,8 @@ export default function LiquidEther({
           BFECC: true,
           ...options,
         };
-        this.init();
-      }
-      init() {
         this.calcSize();
-        this.createAllFBO();
+        this.fbos = this.createAllFBO();
         this.createShaderPass();
       }
       getFloatType() {
@@ -903,13 +819,17 @@ export default function LiquidEther({
           wrapS: THREE.ClampToEdgeWrapping,
           wrapT: THREE.ClampToEdgeWrapping,
         } as const;
-        for (const key in this.fbos) {
-          this.fbos[key] = new THREE.WebGLRenderTarget(
-            this.fboSize.x,
-            this.fboSize.y,
-            opts,
-          );
-        }
+        const create = () =>
+          new THREE.WebGLRenderTarget(this.fboSize.x, this.fboSize.y, opts);
+        return {
+          vel_0: create(),
+          vel_1: create(),
+          vel_viscous0: create(),
+          vel_viscous1: create(),
+          div: create(),
+          pressure_0: create(),
+          pressure_1: create(),
+        };
       }
       createShaderPass() {
         this.advection = new Advection({
@@ -930,7 +850,7 @@ export default function LiquidEther({
           viscous: this.options.viscous,
           src: this.fbos.vel_1,
           dst: this.fbos.vel_viscous1,
-          dst_: this.fbos.vel_viscous0,
+          alternate: this.fbos.vel_viscous0,
           dt: this.options.dt,
         });
         this.divergence = new Divergence({
@@ -945,7 +865,7 @@ export default function LiquidEther({
           boundarySpace: this.boundarySpace,
           src: this.fbos.div,
           dst: this.fbos.pressure_1,
-          dst_: this.fbos.pressure_0,
+          alternate: this.fbos.pressure_0,
         });
         this.pressure = new Pressure({
           cellScale: this.cellScale,
@@ -970,8 +890,8 @@ export default function LiquidEther({
       }
       resize() {
         this.calcSize();
-        for (const key in this.fbos) {
-          this.fbos[key]!.setSize(this.fboSize.x, this.fboSize.y);
+        for (const target of Object.values(this.fbos)) {
+          target.setSize(this.fboSize.x, this.fboSize.y);
         }
       }
       update() {
@@ -987,7 +907,7 @@ export default function LiquidEther({
           mouse_force: this.options.mouse_force,
           cellScale: this.cellScale,
         });
-        let vel: any = this.fbos.vel_1;
+        let vel: Target | undefined = this.fbos.vel_1;
         if (this.options.isViscous) {
           vel = this.viscous.update({
             viscous: this.options.viscous,
@@ -1020,7 +940,7 @@ export default function LiquidEther({
             transparent: true,
             depthWrite: false,
             uniforms: {
-              velocity: { value: this.simulation.fbos.vel_0!.texture },
+              velocity: { value: this.simulation.fbos.vel_0.texture },
               boundarySpace: { value: new THREE.Vector2() },
               palette: { value: paletteTex },
               bgColor: { value: bgVec4 },
@@ -1044,31 +964,30 @@ export default function LiquidEther({
     }
 
     class WebGLManager implements LiquidEtherWebGL {
-      props: any;
-      output!: Output;
+      readonly output: Output;
       autoDriver?: AutoDriver;
       lastUserInteraction = performance.now();
       running = false;
       private _loop = this.loop.bind(this);
       private _resize = this.resize.bind(this);
       private _onVisibility?: () => void;
-      constructor(props: any) {
-        this.props = props;
-        Common.init(props.$wrapper);
-        Mouse.init(props.$wrapper);
-        Mouse.autoIntensity = props.autoIntensity;
-        Mouse.takeoverDuration = props.takeoverDuration;
+      constructor(container: HTMLElement) {
+        Common.init(container);
+        Mouse.init(container);
+        Mouse.autoIntensity = autoIntensity;
+        Mouse.takeoverDuration = takeoverDuration;
         Mouse.onInteract = () => {
           this.lastUserInteraction = performance.now();
           if (this.autoDriver) this.autoDriver.forceStop();
         };
-        this.autoDriver = new AutoDriver(Mouse, this as any, {
-          enabled: props.autoDemo,
-          speed: props.autoSpeed,
-          resumeDelay: props.autoResumeDelay,
-          rampDuration: props.autoRampDuration,
+        this.autoDriver = new AutoDriver(Mouse, this, {
+          enabled: autoDemo,
+          speed: autoSpeed,
+          resumeDelay: autoResumeDelay,
+          rampDuration: autoRampDuration,
         });
-        this.init();
+        if (Common.renderer) container.prepend(Common.renderer.domElement);
+        this.output = new Output();
         window.addEventListener("resize", this._resize);
         this._onVisibility = () => {
           const hidden = document.hidden;
@@ -1079,11 +998,6 @@ export default function LiquidEther({
           }
         };
         document.addEventListener("visibilitychange", this._onVisibility);
-      }
-      init() {
-        if (!Common.renderer) return;
-        this.props.$wrapper.prepend(Common.renderer.domElement);
-        this.output = new Output();
       }
       resize() {
         Common.resize();
@@ -1137,15 +1051,7 @@ export default function LiquidEther({
     container.style.position = container.style.position || "relative";
     container.style.overflow = container.style.overflow || "hidden";
 
-    const webgl = new WebGLManager({
-      $wrapper: container,
-      autoDemo,
-      autoSpeed,
-      autoIntensity,
-      takeoverDuration,
-      autoResumeDelay,
-      autoRampDuration,
-    });
+    const webgl = new WebGLManager(container);
     webglRef.current = webgl;
 
     const applyOptionsFromProps = () => {

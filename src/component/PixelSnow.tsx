@@ -208,7 +208,6 @@ export default function PixelSnow({
   const animationRef = useRef<number>(0);
   const isVisibleRef = useRef(true);
   const rendererRef = useRef<WebGLRenderer | null>(null);
-  const materialRef = useRef<ShaderMaterial | null>(null);
   const resizeTimeoutRef = useRef<number | null>(null);
 
   // Memoize shader variant value
@@ -222,6 +221,23 @@ export default function PixelSnow({
     return new Vector3(threeColor.r, threeColor.g, threeColor.b);
   }, [color]);
 
+  const uniforms = useRef({
+    uTime: { value: 0 },
+    uResolution: { value: new Vector2() },
+    uFlakeSize: { value: flakeSize },
+    uMinFlakeSize: { value: minFlakeSize },
+    uPixelResolution: { value: pixelResolution },
+    uSpeed: { value: speed },
+    uDepthFade: { value: depthFade },
+    uFarPlane: { value: farPlane },
+    uColor: { value: colorVector },
+    uBrightness: { value: brightness },
+    uGamma: { value: gamma },
+    uDensity: { value: density },
+    uVariant: { value: variantValue },
+    uDirection: { value: (direction * Math.PI) / 180 }
+  }).current;
+
   // Debounced resize handler
   const handleResize = useCallback(() => {
     if (resizeTimeoutRef.current) {
@@ -230,15 +246,14 @@ export default function PixelSnow({
     resizeTimeoutRef.current = window.setTimeout(() => {
       const container = containerRef.current;
       const renderer = rendererRef.current;
-      const material = materialRef.current;
-      if (!container || !renderer || !material) return;
+      if (!container || !renderer) return;
 
       const w = container.offsetWidth;
       const h = container.offsetHeight;
       renderer.setSize(w, h);
-      material.uniforms.uResolution.value.set(w, h);
+      uniforms.uResolution.value.set(w, h);
     }, 100);
-  }, []);
+  }, [uniforms]);
 
   // Visibility observer
   useEffect(() => {
@@ -278,28 +293,13 @@ export default function PixelSnow({
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
+    uniforms.uResolution.value.set(container.offsetWidth, container.offsetHeight);
     const material = new ShaderMaterial({
       vertexShader,
       fragmentShader,
-      uniforms: {
-        uTime: { value: 0 },
-        uResolution: { value: new Vector2(container.offsetWidth, container.offsetHeight) },
-        uFlakeSize: { value: flakeSize },
-        uMinFlakeSize: { value: minFlakeSize },
-        uPixelResolution: { value: pixelResolution },
-        uSpeed: { value: speed },
-        uDepthFade: { value: depthFade },
-        uFarPlane: { value: farPlane },
-        uColor: { value: colorVector.clone() },
-        uBrightness: { value: brightness },
-        uGamma: { value: gamma },
-        uDensity: { value: density },
-        uVariant: { value: variantValue },
-        uDirection: { value: (direction * Math.PI) / 180 }
-      },
+      uniforms,
       transparent: true
     });
-    materialRef.current = material;
 
     const geometry = new PlaneGeometry(2, 2);
     scene.add(new Mesh(geometry, material));
@@ -312,7 +312,7 @@ export default function PixelSnow({
 
       // Only render if visible
       if (isVisibleRef.current) {
-        material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
+        uniforms.uTime.value = (performance.now() - startTime) * 0.001;
         renderer.render(scene, camera);
       }
     };
@@ -331,28 +331,25 @@ export default function PixelSnow({
       geometry.dispose();
       material.dispose();
       rendererRef.current = null;
-      materialRef.current = null;
     };
-  }, [handleResize]); // Only recreate scene when handleResize changes
+  }, [handleResize, uniforms]);
 
   // Update material uniforms when props change
   useEffect(() => {
-    const material = materialRef.current;
-    if (!material) return;
-
-    material.uniforms.uFlakeSize.value = flakeSize;
-    material.uniforms.uMinFlakeSize.value = minFlakeSize;
-    material.uniforms.uPixelResolution.value = pixelResolution;
-    material.uniforms.uSpeed.value = speed;
-    material.uniforms.uDepthFade.value = depthFade;
-    material.uniforms.uFarPlane.value = farPlane;
-    material.uniforms.uBrightness.value = brightness;
-    material.uniforms.uGamma.value = gamma;
-    material.uniforms.uDensity.value = density;
-    material.uniforms.uVariant.value = variantValue;
-    material.uniforms.uDirection.value = (direction * Math.PI) / 180;
-    material.uniforms.uColor.value.copy(colorVector);
+    uniforms.uFlakeSize.value = flakeSize;
+    uniforms.uMinFlakeSize.value = minFlakeSize;
+    uniforms.uPixelResolution.value = pixelResolution;
+    uniforms.uSpeed.value = speed;
+    uniforms.uDepthFade.value = depthFade;
+    uniforms.uFarPlane.value = farPlane;
+    uniforms.uBrightness.value = brightness;
+    uniforms.uGamma.value = gamma;
+    uniforms.uDensity.value = density;
+    uniforms.uVariant.value = variantValue;
+    uniforms.uDirection.value = (direction * Math.PI) / 180;
+    uniforms.uColor.value = colorVector;
   }, [
+    uniforms,
     flakeSize,
     minFlakeSize,
     pixelResolution,
