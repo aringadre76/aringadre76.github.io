@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 540" width="1040" height="540"
+     preserveAspectRatio="none">
+  <title>Golden Gate Bridge at night</title>
+  <desc>Electric blue cables and city lights reflected across San Francisco Bay.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#050910"/>
+      <stop offset=".48" stop-color="#06172c"/>
+      <stop offset=".85" stop-color="#073968"/>
+      <stop offset="1" stop-color="#0772ae"/>
+    </linearGradient>
+    <radialGradient id="horizon">
+      <stop stop-color="#0c9dff" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#096ef5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#063766"/>
+      <stop offset=".32" stop-color="#041e3b"/>
+      <stop offset="1" stop-color="#050a13"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop offset=".09" stop-color="#050910"/>
+      <stop offset=".2" stop-color="#050910" stop-opacity=".91"/>
+      <stop offset=".35" stop-color="#050910" stop-opacity=".36"/>
+      <stop offset=".48" stop-color="#050910" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#64efff"/>
+      <stop offset=".28" stop-color="#28c9ff" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#008bff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="light">
+      <circle r="14" fill="url(#halo)"/>
+      <circle r="1.7" fill="#d0ffff"/>
+    </g>
+    <g id="star">
+      <circle r="8" fill="url(#halo)" opacity=".46"/>
+      <path d="M0-5 1-1 4 0 1 1 0 5-1 1-4 0-1-1Z" fill="#cff7ff"/>
+    </g>
+    <pattern id="windows" width="17" height="24" patternUnits="userSpaceOnUse">
+      <path d="M2 2h2m3 0h2m3 0h2M7 8h2M2 14h2m3 0h2m3 0h2M2 20h2m8 0h2"
+            stroke="#268ed3" stroke-width="2"/>
+      <path d="M7 2h2M2 8h2m8 0h2M7 14h2M12 20h2" stroke="#58e7ff" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="ripples" width="128" height="38" patternUnits="userSpaceOnUse">
+      <path d="M0 2h20m9 0h9m20 0h42M15 8h50m4 0h8m21 0h24M1 15h24m17 0h12m13 0h36
+               M28 22h12m26 0h8m5 0h45M3 29h44m14 0h23m8 0h12M12 35h4m6 0h7m11 0h25m44 0h12"
+            stroke="#1579be" stroke-width="1.3" stroke-linecap="round"/>
+    </pattern>
+    <linearGradient id="reflection" x2="0" y2="1">
+      <stop stop-color="#6aefff"/>
+      <stop offset=".45" stop-color="#1186db"/>
+      <stop offset="1" stop-color="#07549e" stop-opacity="0"/>
+    </linearGradient>
+    <path id="shimmer" fill="none" stroke="url(#reflection)" stroke-width="2" stroke-linecap="round"
+          d="M-9 0H8M-15 4H4m4 0h5M-6 9H15M-16 14H2m5 0h3M-8 19H6M-11 24H9
+             M-22 30H-5m5 0h16M-15 36H11M-8 43H19M-19 51H3m6 0h10M-9 58H15
+             M-16 67H2m6 0h12M-14 76H11M-4 85H20M-21 96H10M-9 107H24M-18 119H10"/>
+
+    <!-- Both towers share this steelwork, scaled around the vanishing point. -->
+    <linearGradient id="steel">
+      <stop stop-color="#0875c8"/>
+      <stop offset=".45" stop-color="#023668"/>
+      <stop offset="1" stop-color="#02152e"/>
+    </linearGradient>
+    <g id="post">
+      <path d="M5 0 12 3 16 352 10 355Z" fill="#011026" stroke="#1079bb"/>
+      <path d="M-6 0H6L9 183H11L12 355H-12L-10 183H-8Z" fill="url(#steel)" stroke="#0cbcff"/>
+      <path d="M-4 5-8 353M4 5 8 353" stroke="#38d9ff" fill="none" stroke-width="1.4"/>
+      <path d="M0 5V353" stroke="#067bd3" stroke-width="2"/>
+      <path d="M-7 14H9M-7 51H10M-8 86H10M-9 103H11M-9 154H12M-10 181H13
+               M-11 246H14M-12 281H14M-12 307H15M-12 347H15" stroke="#001632" stroke-width="5"/>
+      <path d="M-7 12H9M-7 49H10M-8 84H10M-9 101H11M-9 152H12M-10 179H13
+               M-11 244H14M-12 279H14M-12 305H15M-12 345H15" stroke="#138dcd" stroke-width="1.5"/>
+      <path d="M-7 3H8V-1H4V-4H-4V-1H-7Z" fill="#0366a5" stroke="#42dfff"/>
+      <use href="#light" transform="translate(0 -7) scale(1.4)"/>
+    </g>
+    <g id="brace">
+      <path d="M0 0 64 10V20L0 10Z" fill="#031a37" stroke="#148ecb" stroke-width="1.6"/>
+      <path d="M0 3 64 13" stroke="#0568b0" stroke-width="3"/>
+    </g>
+    <g id="tower">
+      <path d="M-14 348H73L80 352V363H-19Z" fill="#02142c" stroke="#008dd6"/>
+      <path d="M-16 355H79" stroke="#2ccaef" stroke-width="2"/>
+      <use href="#brace" y="10"/>
+      <use href="#brace" y="49"/>
+      <use href="#brace" y="97"/>
+      <use href="#brace" y="153"/>
+      <use href="#brace" y="245"/>
+      <use href="#brace" y="307"/>
+      <use href="#post" transform="translate(64 10) scale(.96 .97)"/>
+    </g>
+    <g id="lamp">
+      <path d="M0 0V-12H4" stroke="#31ceff" stroke-width="1.3" fill="none"/>
+      <use href="#light" x="3" y="-12"/>
+    </g>
+    <!-- Each cable continues off the right edge to the road, enclosing its hangers. -->
+    <path id="near-cable" d="M273 341Q322 323 375 227C430 318 528 334 715 45
+                             Q867 97 1044 107V207"/>
+    <path id="far-cable" d="M310 339Q348 320 403 232C470 326 573 345 779 55
+                            Q911 98 1044 112V230"/>
+    <clipPath id="near-span"><use href="#near-cable"/></clipPath>
+    <clipPath id="far-span"><use href="#far-cable"/></clipPath>
+    <path id="hangers" d="M302 0V360M311 0V360M321 0V360M332 0V360M344 0V360M357 0V360M370 0V360
+                          M383 0V360M397 0V360M412 0V360M428 0V360M445 0V360M463 0V360M482 0V360
+                          M502 0V360M523 0V360M545 0V360M568 0V360M592 0V360M617 0V360M643 0V360
+                          M670 0V360M698 0V360M727 0V360M757 0V360M788 0V360M820 0V360M853 0V360
+                          M887 0V360M922 0V360M958 0V360M995 0V360M1033 0V360"/>
+    <path id="skyline" d="M187 386V369H220V361H237V369H253V355H266V364H278V349H292V361H298
+      V349H307V342H318V359H326V334H343V345H351V358H364V343H379V350H388V334H402V354H411V329
+      H421V343H430V324H440V355H453V340H462V314H475V334H482V294H500V350H509V320H523V358H535
+      V346H543V313H562V337H570V306H583V344H597V333H613V356H624V346H636V341H647V363H658V353
+      H676V365H689V353H702V365H728V370H782V360H805V373H828V366H837V378H868V369H881V379H898V365H913V373H938V359H951V376H963V369H978V376H991V365H1017V377H1040V386Z"/>
+    <pattern id="truss" width="15" height="13" patternUnits="userSpaceOnUse">
+      <path d="M0 0 15 13V0" stroke="#008dd4" fill="none" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <rect width="1040" height="388" fill="url(#sky)"/>
+  <ellipse cx="599" cy="352" rx="468" ry="224" fill="url(#horizon)"/>
+  <g fill="#9cdfff">
+    <circle cx="304" cy="90" r=".8"/>
+    <circle cx="358" cy="62" r=".9"/>
+    <circle cx="403" cy="139" r="1.2"/>
+    <circle cx="458" cy="93" r=".8"/>
+    <circle cx="526" cy="156" r=".85"/>
+    <circle cx="601" cy="62" r=".9"/>
+    <circle cx="655" cy="104" r="1.1"/>
+    <circle cx="694" cy="39" r=".8"/>
+    <circle cx="853" cy="28" r=".9"/>
+    <circle cx="938" cy="52" r=".85"/>
+    <circle cx="1013" cy="22" r=".8"/>
+    <circle cx="321" cy="203" r=".8"/>
+    <circle cx="474" cy="216" r="1.2"/>
+    <circle cx="544" cy="188" r=".95"/>
+    <circle cx="450" cy="258" r=".8"/>
+    <circle cx="575" cy="141" r=".82"/>
+  </g>
+  <use href="#star" x="369" y="166"/>
+  <use href="#star" x="570" y="97"/>
+  <use href="#star" x="826" y="50" opacity=".7"/>
+  <use href="#star" x="958" y="130"/>
+  <use href="#star" x="497" y="178" opacity=".8"/>
+
+  <!-- The headlands and the city on the far shore. -->
+  <path d="M100 352 225 310 246 314 274 282 299 300 332 274 401 317 431 309 476 332
+           506 304 545 313 594 281 635 316 681 322 742 294 821 284 892 258 917 224 958 246
+           1040 197V388H100Z" fill="#074584" stroke="#116daa"/>
+  <path d="M120 349 269 303 290 310 317 332 342 325 395 346 420 321 475 336 494 329
+           542 350 598 312 622 307 657 324 685 312 716 324 751 314 777 319 823 279 846 289
+           870 263 919 277 945 253 973 267 1040 241V388H120Z" fill="#052c59" stroke="#1575b3"/>
+  <path d="M490 386 652 340 675 346 698 333 745 350 793 318 824 296 850 303 886 295 917 296
+           951 276 974 282 1040 251V388Z" fill="#031c39" stroke="#075a9c"/>
+  <g fill="#052653" stroke="#158ad1" stroke-width="1">
+    <path d="M437 386 445 272 454 386Z"/>
+    <path d="M523 386V292Q523 265 535 253Q547 265 547 292V386Z"/>
+    <path d="M443 361 445 266M528 370V288M542 370V288" stroke="#41ceff"/>
+    <path d="M527 272H543M526 277H544M525 282H545M525 287H545" stroke="#39bcfa" stroke-width="2"/>
+    <use href="#skyline"/>
+  </g>
+  <use href="#skyline" fill="url(#windows)" opacity=".85"/>
+  <path d="M239 385V376H256V372H271V380H284V363H292V381H314V369H333V354H346V376H365
+           V363H393V375H418V356H434V366H443V360H460V373H477V350H493V373H515V340H527V374
+           H551V346H560V365H586V356H596V379H616V367H637V379H675V368H682V382H705V386Z"
+        fill="#031933" stroke="#0969a7"/>
+  <path d="M238 381H1040M273 385H1017" stroke="#63eeff" stroke-width="2"
+        stroke-dasharray="2 6 1 10 2 3 1 8 8 3 5 4 2 9" opacity=".8"/>
+  <path d="M333 368H346M418 361H433M477 354H491M516 346H526M552 352H560M580 365H593"
+        stroke="#16aff2" stroke-width="2" stroke-dasharray="2 3"/>
+
+  <!-- Reflections get longer and fainter toward the viewer. -->
+  <rect y="386" width="1040" height="154" fill="url(#water)"/>
+  <rect y="386" width="1040" height="152" fill="url(#ripples)" opacity=".26"/>
+  <g transform="translate(0 387)">
+    <use href="#shimmer" transform="translate(318 0) scale(.55 .32)"/>
+    <use href="#shimmer" transform="translate(380 1) scale(.8 .55)"/>
+    <use href="#shimmer" transform="translate(406 0) scale(.75 .4)"/>
+    <use href="#shimmer" transform="translate(446 0) scale(-.67 .7)" opacity=".7"/>
+    <use href="#shimmer" transform="translate(486 3) scale(.6 .45)"/>
+    <use href="#shimmer" transform="translate(533 0) scale(-1.3 .93)"/>
+    <use href="#shimmer" transform="translate(566 1) scale(.65 .5)"/>
+    <use href="#shimmer" transform="translate(607 0) scale(.8 .35)"/>
+    <use href="#shimmer" transform="translate(659 1) scale(.63 .61)" opacity=".75"/>
+    <use href="#shimmer" transform="translate(727 23) scale(-1.42 1.08)" opacity=".8"/>
+    <use href="#shimmer" transform="translate(777 22) scale(.97 .85)" opacity=".65"/>
+    <use href="#shimmer" transform="translate(821 1) scale(-1.1 .74)"/>
+    <use href="#shimmer" transform="translate(899 4) scale(.62 .39)"/>
+    <use href="#shimmer" transform="translate(979 0) scale(-.85 .55)" opacity=".7"/>
+  </g>
+  <g opacity=".8">
+    <use href="#light" x="339" y="381"/>
+    <use href="#light" x="445" y="383"/>
+    <use href="#light" x="534" y="382"/>
+    <use href="#light" x="607" y="383"/>
+    <use href="#light" x="659" y="380"/>
+    <use href="#light" x="824" y="383"/>
+    <use href="#light" x="977" y="382"/>
+  </g>
+  <!-- The far cables and cross braces sit behind the roadway. -->
+  <g fill="none" stroke="#147cc5">
+    <g clip-path="url(#far-span)">
+      <use href="#hangers" transform="translate(-11.64 18.45) scale(1.106 .95)" opacity=".74"/>
+    </g>
+    <use href="#far-cable" stroke-width="1.6"/>
+  </g>
+  <use href="#tower" transform="translate(375 227) scale(.438)"/>
+  <use href="#tower" transform="translate(715 45)"/>
+
+  <g transform="matrix(1 -.17355 0 1 110 369)">
+    <path d="M0 0H930V35Z" fill="#010c22" stroke="#0c5aad" stroke-width="1.5"/>
+    <path d="M0 0H930V18Z" fill="url(#truss)" stroke="#229ee5" stroke-width="1.2"/>
+    <path d="M0 0H930" stroke="#03afff" stroke-width="7" opacity=".43"/>
+    <path d="M0 0H930" stroke="#24cbff" stroke-width="4"/>
+    <path d="M0-1H930" stroke="#bbfcff" stroke-width="1.4"/>
+  </g>
+  <g fill="none" stroke="#1eb3ee">
+    <g clip-path="url(#near-span)">
+      <use href="#hangers" opacity=".82"/>
+      <use href="#hangers" transform="translate(-3 0) scale(1.026 1)" stroke-width=".8" opacity=".68"/>
+    </g>
+    <use href="#near-cable" stroke="#0a71d3" stroke-width="4"/>
+    <use href="#near-cable" stroke="#71eeff" stroke-width="1.65"/>
+  </g>
+
+  <use href="#lamp" transform="translate(332 330) scale(.34)"/>
+  <use href="#lamp" transform="translate(355 326) scale(.4)"/>
+  <use href="#lamp" transform="translate(396 319) scale(.45)"/>
+  <use href="#lamp" transform="translate(419 315) scale(.5)"/>
+  <use href="#lamp" transform="translate(445 310) scale(.55)"/>
+  <use href="#lamp" transform="translate(473 306) scale(.6)"/>
+  <use href="#lamp" transform="translate(504 300) scale(.65)"/>
+  <use href="#lamp" transform="translate(538 294) scale(.7)"/>
+  <use href="#lamp" transform="translate(575 288) scale(.78)"/>
+  <use href="#lamp" transform="translate(616 281) scale(.86)"/>
+  <use href="#lamp" transform="translate(660 274) scale(.93)"/>
+  <use href="#lamp" transform="translate(748 258) scale(1.05)"/>
+  <use href="#lamp" transform="translate(807 248) scale(1.15)"/>
+  <use href="#lamp" transform="translate(872 237) scale(1.26)"/>
+  <use href="#lamp" transform="translate(942 225) scale(1.38)"/>
+  <use href="#lamp" transform="translate(1017 212) scale(1.5)"/>
+  <use href="#post" transform="translate(375 227) scale(.438)"/>
+  <use href="#post" transform="translate(715 45)"/>
+  <rect width="1040" height="540" fill="url(#fade)"/>
+</svg>

@@ -336,7 +336,7 @@ h3 { font-size: 1.2rem; letter-spacing: -.038em; line-height: 1.35; }
   inset: 0;
   max-width: 1780px;
   margin-inline: auto;
-  background: url("/art/golden-gate.webp") right 48% / 62% auto no-repeat;
+  background: url("/art/golden-gate.svg") right 48% / 62% auto no-repeat;
   opacity: .78;
   mask-image: linear-gradient(to right, transparent 42%, black 76%);
 }

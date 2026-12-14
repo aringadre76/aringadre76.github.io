@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 270" width="450" height="270">
+  <title>BingeFlix</title>
+  <desc>A blue film clapperboard with a play button and a progress bar.</desc>
+  <defs>
+    <linearGradient id="backdrop" x2="1" y2="1">
+      <stop stop-color="#f4fbff"/>
+      <stop offset="1" stop-color="#a5ddff"/>
+    </linearGradient>
+    <linearGradient id="slate" x2="1" y2="1">
+      <stop stop-color="#163f72"/>
+      <stop offset=".62" stop-color="#062347"/>
+      <stop offset="1" stop-color="#020d23"/>
+    </linearGradient>
+    <linearGradient id="play" x2=".8" y2="1">
+      <stop stop-color="#bdfaff"/>
+      <stop offset=".6" stop-color="#32d4ff"/>
+      <stop offset="1" stop-color="#078ff1"/>
+    </linearGradient>
+    <pattern id="frames" width="100" height="80" patternUnits="userSpaceOnUse">
+      <g stroke="#308fde" fill="none">
+        <path d="M0 1H100M0 11H100M0 69H100M0 79H100" stroke-width="3"/>
+        <path d="M0 6H100M0 74H100" stroke-width="8" stroke-dasharray="5 7.5"/>
+        <path d="M2.5 9V71" stroke-width="5"/>
+      </g>
+    </pattern>
+    <pattern id="stripes" width="44" height="30" patternUnits="userSpaceOnUse" patternTransform="skewX(-34)">
+      <rect width="44" height="30" fill="#122f58"/>
+      <rect width="20" height="30" fill="#effaff"/>
+    </pattern>
+    <g id="clapper">
+      <rect y="3" width="197" height="32" rx="5" fill="#021a35"/>
+      <rect width="195" height="31" rx="4" fill="url(#stripes)" stroke="#285c8e" stroke-width="1.5"/>
+    </g>
+  </defs>
+
+  <rect width="450" height="270" fill="url(#backdrop)"/>
+  <g transform="rotate(-60 225 135)" fill="url(#frames)">
+    <rect x="-85" y="-80" width="600" height="80" opacity=".13"/>
+    <rect x="-85" y="240" width="600" height="80" opacity=".22"/>
+  </g>
+
+  <g transform="translate(230 161) rotate(-7)">
+    <rect x="-86" y="-48" width="198" height="132" rx="14" fill="#236bac" opacity=".18"/>
+    <rect x="-94" y="-60" width="197" height="132" rx="12" fill="#164677"/>
+    <rect x="-98" y="-64" width="194" height="132" rx="12" fill="url(#slate)" stroke="#136aaa" stroke-width="2"/>
+    <rect x="-90" y="-49" width="178" height="109" rx="7" stroke="#2478bf" fill="none"/>
+    <use href="#clapper" x="-98" y="-66"/>
+    <use href="#clapper" transform="translate(-98 -64) rotate(-12) translate(195 -34) scale(-1 1)"/>
+    <path d="M-98-92H-81L-68-43V-32H-98Z" fill="#0b284b" stroke="#3677b1" stroke-width="1.5"/>
+    <g fill="#8fdefd" stroke="#011b3b" stroke-width="1.5">
+      <circle cx="-90" cy="-82" r="3.6"/>
+      <circle cx="-90" cy="-42" r="3.6"/>
+      <circle cx="-78" cy="-42" r="3.6"/>
+    </g>
+
+    <path d="M-18-11Q-18-18-11-14L27 7Q34 11 27 15L-11 36Q-18 40-18 33Z"
+          fill="url(#play)" stroke="#9ef4ff" stroke-width="1.5"/>
+    <path d="M-75 46H72" stroke="#426283" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-75 46H-42" stroke="#39d9ff" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="-42" cy="46" r="3.5" fill="#a7f6ff"/>
+  </g>
+</svg>

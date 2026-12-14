@@ -18,7 +18,7 @@ function SelectedProjects() {
           return (
             <article className="feature" key={title}>
               <div className="feature-art">
-                <img src={"/art/" + feature.image + ".webp"} alt="" width="900" height="540" />
+                <img src={`/art/${feature.image}.svg`} alt="" width="450" height="270" />
               </div>
               <h3>
                 <a href={primary.url} target="_blank" rel="noopener noreferrer">
@@ -42,7 +42,7 @@ export default function Home() {
       <section className="hero">
         <div className="panorama" aria-hidden="true">
           <div className="bridge">
-            <img src="/art/golden-gate.webp" alt="" width="2080" height="1080" fetchPriority="high" />
+            <img src="/art/golden-gate.svg" alt="" width="1040" height="540" fetchPriority="high" />
             <svg viewBox="0 0 1040 540" preserveAspectRatio="none" className="light-trail">
               <defs>
                 <linearGradient id="trail">

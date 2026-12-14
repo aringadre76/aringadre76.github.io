@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 270" width="450" height="270">
+  <title>PinPlace</title>
+  <desc>A blue pin marks a shared route across a river.</desc>
+  <defs>
+    <pattern id="blocks" width="176" height="112" patternUnits="userSpaceOnUse"
+             patternTransform="rotate(-22) skewX(26) scale(1 .83)">
+      <rect width="176" height="112" fill="#f8fcff"/>
+      <g fill="#d6eaf9">
+        <rect x="3" y="3" width="49" height="42" rx="3"/>
+        <rect x="58" y="3" width="66" height="42" rx="3"/>
+        <rect x="130" y="3" width="43" height="42" rx="3" fill="#bfdfef"/>
+        <rect x="3" y="51" width="76" height="58" rx="3" fill="#c8e4f8"/>
+        <rect x="85" y="51" width="38" height="58" rx="3"/>
+        <rect x="129" y="51" width="44" height="58" rx="3"/>
+      </g>
+      <path d="M13 12v22m12-22v22m12-22v14m56 34v21m11-21v31m11-31v31M16 88h48"
+            fill="none" stroke="#b3d6ee" stroke-width="6" opacity=".55"/>
+    </pattern>
+    <linearGradient id="river" x2="0" y2="1">
+      <stop stop-color="#85d9ff"/>
+      <stop offset="1" stop-color="#57b9f3"/>
+    </linearGradient>
+    <linearGradient id="pin" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#28caff"/>
+      <stop offset=".46" stop-color="#0576fa"/>
+      <stop offset="1" stop-color="#002eaa"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#002e8a"/>
+      <stop offset="1" stop-color="#53c2ff"/>
+    </linearGradient>
+    <path id="water" d="M12-30C156 5 80 80 192 102S346 230 481 181"/>
+    <path id="bridges" d="M55 76 118 4M135 157l42-88m94 132 50-99m53 148 63-122"/>
+    <path id="route" d="M-8 214 91 178Q101 174 109 182L140 212Q145 217 157 214L224 196
+                        297 153Q304 149 309 141L336 98Q341 90 333 80L320 66Q316 59 327 55L427 18"/>
+    <path id="marker" d="M224 198C211 187 158 145 158 108a66 66 0 1 1 132 0c0 37-53 79-66 90Z"/>
+  </defs>
+
+  <rect width="450" height="270" fill="url(#blocks)"/>
+  <g fill="none" stroke-linecap="round">
+    <use href="#water" stroke="#fff" stroke-width="64"/>
+    <use href="#water" stroke="url(#river)" stroke-width="55"/>
+    <use href="#bridges" stroke="#78b3d9" stroke-width="10"/>
+    <use href="#bridges" stroke="white" stroke-width="7"/>
+    <use href="#route" stroke="white" stroke-width="8"/>
+    <use href="#route" stroke="#0565e8" stroke-width="4"/>
+  </g>
+  <g fill="#0565e8" stroke="white" stroke-width="3">
+    <circle cx="45" cy="195" r="6"/>
+    <circle cx="148" cy="215" r="6"/>
+    <circle cx="338" cy="92" r="6"/>
+    <circle cx="359" cy="43" r="6"/>
+  </g>
+
+  <g stroke="#0879ed" fill="#178bff" fill-opacity=".14">
+    <ellipse cx="224" cy="198" rx="49" ry="15" stroke-opacity=".5"/>
+    <ellipse cx="224" cy="198" rx="29" ry="9" stroke-width="1.5"/>
+    <ellipse cx="224" cy="198" rx="13" ry="4" fill="white" fill-opacity="1" stroke="none"/>
+  </g>
+  <g transform="rotate(5 224 198)">
+    <use href="#marker" transform="translate(7 -1)" fill="#074cb8"/>
+    <use href="#marker" fill="url(#pin)" stroke="#5ccaff"/>
+    <path d="M164 92a62 62 0 0 1 98-33" fill="none" stroke="#b8f5ff" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="224" cy="108" r="34" fill="url(#rim)"/>
+    <circle cx="226" cy="110" r="29" fill="#e9faff"/>
+  </g>
+</svg>
